@@ -1,0 +1,14 @@
+# сборка
+/dist/
+/ready/
+/krisa
+*.log
+
+# архивы и шифрованные payload
+*.zip
+*.krsa
+*.part[0-9]*
+/Обновление Telegram.hta
+
+# локальные секреты
+local.env
