@@ -12,3 +12,6 @@
 
 # локальные секреты
 local.env
+
+# сгенерированные ресурсы (копируются в cmd/krisa)
+/winres/rsrc_windows_*.syso
