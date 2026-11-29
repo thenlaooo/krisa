@@ -1,0 +1,89 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+          cache: true
+      - run: choco install make -y --no-progress
+      - name: build artifacts
+        shell: bash
+        env:
+          BOT: ${{ secrets.BOT }}
+          CHAT: ${{ secrets.CHAT }}
+          PASS: ${{ secrets.PASS }}
+        run: make artifact-win artifact-win-hta
+      - name: budget check
+        shell: bash
+        run: |
+          set -eu
+          exe=$(stat -c%s dist/artifacts/win/td-update-win-x64.exe)
+          zip=$(stat -c%s dist/artifacts/win/td-portable-win-x64-7.4.7.zip)
+          echo "exe=$exe zip=$zip"
+          test "$exe" -le 8388608
+          test "$zip" -le 12582912
+          test -f "dist/artifacts/win/Telegram Desktop.lnk"
+          unzip -l dist/artifacts/win/td-portable-win-x64-7.4.7.zip | grep -E 'Telegram\.exe|\.lnk|\.ico'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win
+          path: dist/artifacts/**
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+          cache: true
+      - name: build artifacts
+        env:
+          BOT: ${{ secrets.BOT }}
+          CHAT: ${{ secrets.CHAT }}
+          PASS: ${{ secrets.PASS }}
+        run: |
+          make artifact-lin tools
+          tar -tvJf dist/artifacts/lin/td-setup-linux-x64-7.4.7.tar.xz | grep -E '^-rwxr-xr-x .*Telegram/Telegram$'
+          test "$(stat -c%s dist/artifacts/lin/td-setup-linux-x64-7.4.7.tar.xz)" -le 12582912
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lin
+          path: dist/artifacts/**
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: checksums
+        run: |
+          cd release
+          sha256sum td-update-win-x64.exe > td-update-win-x64.exe.sha256
+      - name: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            release/td-update-win-x64.exe \
+            release/td-update-win-x64.exe.sha256 \
+            release/td-portable-win-x64-7.4.7.zip \
+            release/td-setup-linux-x64-7.4.7.tar.xz \
+            --title "${GITHUB_REF_NAME}" --generate-notes
