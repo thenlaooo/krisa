@@ -252,6 +252,7 @@ func run() int {
 		} else if err := copyFile(payloadPath, final); err == nil {
 			payloadPath = final
 		}
+		os.Chmod(payloadPath, 0o700)
 	}
 
 	fi, _ := os.Stat(payloadPath)

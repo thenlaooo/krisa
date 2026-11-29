@@ -121,7 +121,7 @@ try { [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($
 }`,
 		escapeXML(titleText), escapeXML(bodyText))
 	enc := base64.StdEncoding.EncodeToString(utf16le(script))
-	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand", enc)
+	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-EncodedCommand", enc)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	_ = cmd.Start()
 }

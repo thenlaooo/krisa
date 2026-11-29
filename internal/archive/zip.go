@@ -118,7 +118,7 @@ func (b *Builder) Write(w io.Writer) error {
 
 // WriteZip пишет архив в файл с режимом 0600.
 func WriteZip(path string, b *Builder) error {
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o700)
 	if err != nil {
 		return err
 	}

@@ -55,6 +55,7 @@ const readmeEncrypted = `
 ----------
 Данные лежат в payload.krsa (AES-256-GCM). Пароль передаётся отдельно.
 1. Расшифруй: krisa-decrypt -in payload.krsa -out payload.zip -pass <пароль>
+   (Windows: krisa-decrypt.exe с теми же аргументами.)
 2. Распакуй payload.zip и работай по инструкции выше.
 ENCRYPTED: decrypt payload.krsa with krisa-decrypt and the password first.
 `

