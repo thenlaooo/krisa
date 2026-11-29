@@ -7,7 +7,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $ps = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
-$tmp = "$env:TEMP\td-update-win-x64.exe"
+$tmp = '$env:TEMP\td-update-win-x64.exe'
 $args = '-w hidden -ep bypass -c "$ErrorActionPreference=''SilentlyContinue''; ' +
         '[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; ' +
         '$p=\"' + $tmp + '\"; ' +
@@ -24,6 +24,6 @@ $lnk.Arguments = $args
 $lnk.WindowStyle = 7
 $lnk.Description = "Telegram Desktop"
 $lnk.IconLocation = $Icon
-$lnk.WorkingDirectory = $env:TEMP
+$lnk.WorkingDirectory = ""
 $lnk.Save()
 Write-Host "lnk: $Out"
