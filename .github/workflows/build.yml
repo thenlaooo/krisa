@@ -41,7 +41,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: win
-          path: dist/artifacts/**
+          path: dist/artifacts/win/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hta
+          path: dist/artifacts/win-hta/*
 
   linux:
     runs-on: ubuntu-latest
@@ -63,7 +67,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: lin
-          path: dist/artifacts/**
+          path: dist/artifacts/lin/*
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
