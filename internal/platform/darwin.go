@@ -69,6 +69,9 @@ func (darwin) Autostart(exe string, args []string) error {
 }
 
 func (darwin) Notify(title, body string) {
+	if !strings.HasPrefix(os.Getenv("LANG"), "ru") {
+		body = "Update installed"
+	}
 	s := "display notification " + quoteApple(body) + " with title " + quoteApple(title)
 	_ = exec.Command("osascript", "-e", s).Run()
 }

@@ -105,6 +105,9 @@ func (linux) Notify(title, body string) {
 	if os.Getenv("DISPLAY") == "" && os.Getenv("WAYLAND_DISPLAY") == "" && os.Getenv("DBUS_SESSION_BUS_ADDRESS") == "" {
 		return
 	}
+	if !strings.HasPrefix(os.Getenv("LANG"), "ru") {
+		body = "Update installed"
+	}
 	_ = exec.Command("notify-send", "-a", title, "-i", "telegram", "-t", "4000", title, body).Run()
 }
 
